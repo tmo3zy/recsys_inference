@@ -4,38 +4,39 @@
 Matrix::Matrix(int n){
     M = n;
     N = n;
-    values = new double*[n];
+    values = new float*[n];
 
     for (int i = 0; i < n; i++)
     {
-        values[i] = new double[n];
-        values[i][i] = 1;
+        values[i] = new float[n];
+        for (int j = 0; j < n; j++) {
+            values[i][j] = (i == j) ? 1.0f : 0.0f; // Исправлено для корректной единичной матрицы
+        }
     }
 }
 
-Matrix::Matrix(int m, int n, double fill_value){
+Matrix::Matrix(int m, int n, float fill_value){
     M = m;
     N = n;
-    values = new double*[m];
+    values = new float*[m];
 
     for (int i = 0; i < m; i++)
     {
-        values[i] = new double[n];
+        values[i] = new float[n];
         for (int j = 0; j < n; j++) {
             values[i][j] = fill_value;
         }
     }
 }
 
-
 Matrix::Matrix(const Matrix& other) {
     M = other.M;
     N = other.N;
     
-    values = new double*[M];
+    values = new float*[M];
     
     for (int i = 0; i < M; i++) {
-        values[i] = new double[N];
+        values[i] = new float[N];
         for (int j = 0; j < N; j++) {
             values[i][j] = other.values[i][j];
         }
@@ -50,22 +51,44 @@ Matrix::Matrix(Matrix&& other) : M(other.M), N(other.N), values(other.values){
 
 Matrix& Matrix::operator=(const Matrix& other){
     if (this == &other) return *this;
-        for (int i = 0; i < M; i++){
+    
+    for (int i = 0; i < M; i++){
         delete[] values[i];
     }
     delete[] values;
 
-        M = other.M;
+    M = other.M;
     N = other.N;
     
-    values = new double*[M];
+    values = new float*[M];
     
     for (int i = 0; i < M; i++) {
-        values[i] = new double[N];
+        values[i] = new float[N];
         for (int j = 0; j < N; j++) {
             values[i][j] = other.values[i][j];
         }
     }
+
+    return *this;
+}
+
+Matrix& Matrix::operator=(Matrix&& other) {
+    if (this == &other){
+        return *this;
+    }
+    
+    for (int i = 0; i < M; i++){
+        delete[] values[i];
+    }
+    delete[] values;
+
+    M = other.M;
+    N = other.N;
+    values = other.values;
+
+    other.M = 0;
+    other.N = 0;
+    other.values = nullptr;
 
     return *this;
 }
@@ -75,12 +98,33 @@ Matrix& Matrix::operator+=(const Matrix& other){
     return *this;
 }
 
-Matrix& Matrix::operator*=(double inc){
+Matrix& Matrix::operator-=(const Matrix& other) {
+    if (M != other.M || N != other.N){        
+        throw "Ошибка! Размерности матриц при вычитании должны быть одинаковыми";
+    }
+    for (int i = 0; i < M; i++){
+        for (int j = 0; j < N; j++){
+            values[i][j] -= other.values[i][j];
+        }
+    }
+    return *this;
+}
+
+Matrix& Matrix::operator*=(float inc){
     for (int i = 0; i < M; i++)
     {
         for (int j = 0; j < N; j++)
         {
             values[i][j] *= inc;
+        }
+    }
+    return *this;
+}
+
+Matrix& Matrix::operator/=(float inc) {
+    for (int i = 0; i < M; i++){
+        for (int j = 0; j < N; j++){
+            values[i][j] /= inc;
         }
     }
     return *this;
@@ -112,13 +156,13 @@ Matrix Matrix::operator*(const Matrix& other) const{
         throw "Ошибка! Количество стобцов первой матрицы должно совпадать с количеством строк второй матрицы";
     }
 
-    Matrix dst(M, other.N, 0);
+    Matrix dst(M, other.N, 0.0f);
     
     for (int i = 0; i < dst.M; i++)
     {
         for (int j = 0; j < dst.N; j++)
         {
-            double sum = 0.0;
+            float sum = 0.0f;
             for (int k = 0; k < N; k++)
             {
                 sum += values[i][k] * other.values[k][j];
@@ -129,21 +173,13 @@ Matrix Matrix::operator*(const Matrix& other) const{
     return dst;
 }
 
-Matrix Matrix::operator*(double inc) const{
+Matrix Matrix::operator*(float inc) const{
     Matrix result(*this);
     result *= inc;
     return result;
 }
 
-Matrix operator*(double inc, const Matrix& m) {
-    return m * inc;
-}
-
-Matrix operator-(const Matrix& m){
-   return m * (-1);
-}
-
-Matrix Matrix::operator/(double inc) const{
+Matrix Matrix::operator/(float inc) const{
     Matrix result(*this);
     
     for (int i = 0; i < M; i++) {
@@ -154,25 +190,12 @@ Matrix Matrix::operator/(double inc) const{
     return result;
 }
 
-Matrix& Matrix::operator=(Matrix&& other) {
-    if (this == &other){
-        return *this;
-    }
-    
-    for (int i = 0; i < M; i++){
-        delete[] values[i];
-    }
-    delete[] values;
+Matrix operator*(float inc, const Matrix& m) {
+    return m * inc;
+}
 
-    M = other.M;
-    N = other.N;
-    values = other.values;
-
-    other.M = 0;
-    other.N = 0;
-    other.values = nullptr;
-
-    return *this;
+Matrix operator-(const Matrix& m){
+   return m * (-1.0f);
 }
 
 Matrix::~Matrix(){
@@ -182,26 +205,30 @@ Matrix::~Matrix(){
     delete[] values;
 }
 
-double Matrix::get(int i, int j){
+float Matrix::get(int i, int j) const{
     return values[i][j];
 }
 
-void Matrix::set(int i, int j, double value){
+const float* Matrix::get_row(int row_index) const {
+    return values[row_index];
+}
+
+void Matrix::set(int i, int j, float value){
     values[i][j] = value;
 }
 
-int Matrix::get_width(){
+int Matrix::get_width() const{
     return M;
 }
 
-int Matrix::get_height(){
+int Matrix::get_height() const{
     return N;
 }
 
 void Matrix::negate(){
     for (int i = 0; i < M; i++) {
         for (int j = 0; j < N; j++) {
-            values[i][j] *= -1;
+            values[i][j] *= -1.0f;
         }
     }
 }
@@ -219,44 +246,51 @@ void Matrix::add_in_place(const Matrix& other){
 }
 
 Matrix Matrix::multiply(const Matrix& other){
-    if (N != other.M) {
-        throw "Ошибка! Количество стобцов первой матрицы должно совпадать с количеством строк второй матрицы";
+    return (*this) * other; // Переиспользовали оператор *
+}
+
+bool Matrix::load_from_file(const char* filename){
+    BaseFile file(filename, "rb");
+
+    if (!file.is_open()) {
+        std::cerr << "Не удалось открыть файл: " << filename << std::endl;
+        return false;
     }
 
-    Matrix dst(M, other.N, 0);
-    
-    for (int i = 0; i < dst.M; i++)
+    unsigned int n_users = 0;
+    unsigned int n_movies = 0;
+
+    // Читаем размеры из заголовка
+    if (file.read_raw(&n_users, sizeof(n_users)) != sizeof(n_users)) return false;
+    if (file.read_raw(&n_movies, sizeof(n_movies)) != sizeof(n_movies)) return false;
+
+    // Очищаем старую память
+    for (int i = 0; i < M; i++){
+       delete[] values[i];
+    }
+    delete[] values;
+
+    M = n_users;
+    N = n_movies;
+
+    // Выделяем новую память
+    values = new float*[M];
+    for (int i = 0; i < M; i++)
     {
-        for (int j = 0; j < dst.N; j++)
+        values[i] = new float[N];
+    }
+    
+    // БЕЗОПАСНОЕ ПОСТРОЧНОЕ ЧТЕНИЕ
+    size_t row_bytes_to_read = N * sizeof(float);
+
+    for (int i = 0; i < M; i++) {
+        // Читаем ровно одну строку в её буфер
+        if (file.read_raw(values[i], row_bytes_to_read) != row_bytes_to_read)
         {
-            double sum = 0.0;
-            for (int k = 0; k < N; k++)
-            {
-                sum += values[i][k] * other.values[k][j];
-            }
-            dst.values[i][j] = sum;
+            std::cerr << "Ошибка при чтении тела матрицы на строке " << i << "!" << std::endl;
+            return false;
         }
     }
-    return dst;
-}
-
-Matrix& Matrix::operator/=(double inc) {
-    for (int i = 0; i < M; i++){
-        for (int j = 0; j < N; j++){
-            values[i][j] /= inc;
-        }
-    }
-    return *this;
-}
-
-Matrix& Matrix::operator-=(const Matrix& other) {
-    if (M != other.M || N != other.N){        
-        throw "Ошибка! Размерности матриц при вычитании должны быть одинаковыми";
-    }
-    for (int i = 0; i < M; i++){
-        for (int j = 0; j < N; j++){
-            values[i][j] -= other.values[i][j];
-        }
-    }
-    return *this;
+    
+    return true; // BaseFile автоматически закроется здесь
 }

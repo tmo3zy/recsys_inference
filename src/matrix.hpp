@@ -1,36 +1,46 @@
-class Matrix{
-    private:
-        int M;
-        int N;
-        double** values;
-    public:
-        Matrix(int n);
-        Matrix(int m, int n, double fill_value = 0);
-        Matrix(const Matrix& other);
-        Matrix(Matrix&& other);
+#include "basefile.hpp"
+#include <cmath>
 
-        Matrix& operator= (const Matrix& other);
-        Matrix& operator*= (double inc);
-        Matrix& operator+= (const Matrix& other);
-        Matrix& operator/= (double inc);
-        Matrix& operator-= (const Matrix& other);
-        Matrix operator+(const Matrix& other) const;
-        Matrix operator-(const Matrix& other) const;
-        Matrix operator*(const Matrix& other) const;
-        Matrix operator* (double inc) const;
-        Matrix operator/ (double inc) const;
-        Matrix& operator=(Matrix&& other);
-        ~Matrix();
+class Matrix {
+private:
+    int M;
+    int N;
+    float** values;
+    
+public:
+    Matrix(int n);
+    Matrix(int m, int n, float fill_value = 0.0f);
+    Matrix(const Matrix& other);
+    Matrix(Matrix&& other);
 
-        double get(int i, int j);
-        void set(int i, int j, double value);
-        int get_width();
-        int get_height();
-        void negate();
-        void add_in_place(const Matrix& other);
-        Matrix multiply(const Matrix& other);
+    Matrix& operator=(const Matrix& other);
+    Matrix& operator=(Matrix&& other);
+    
+    Matrix& operator*=(float inc);
+    Matrix& operator+=(const Matrix& other);
+    Matrix& operator-=(const Matrix& other);
+    Matrix& operator/=(float inc);
+    
+    Matrix operator+(const Matrix& other) const;
+    Matrix operator-(const Matrix& other) const;
+    Matrix operator*(const Matrix& other) const;
+    Matrix operator*(float inc) const;
+    Matrix operator/(float inc) const;
 
+    ~Matrix();
+
+    float get(int i, int j) const;
+    const float* get_row(int row_index) const;
+    void set(int i, int j, float value);
+    int get_width() const;
+    int get_height() const;
+    void negate();
+    void add_in_place(const Matrix& other);
+    Matrix multiply(const Matrix& other);
+    
+    bool load_from_file(const char* filename);
 };
 
-Matrix operator*(double inc, const Matrix& m);
+// Глобальные операторы
+Matrix operator*(float inc, const Matrix& m);
 Matrix operator-(const Matrix& m);
