@@ -246,7 +246,7 @@ void Matrix::add_in_place(const Matrix& other){
 }
 
 Matrix Matrix::multiply(const Matrix& other){
-    return (*this) * other; // Переиспользовали оператор *
+    return (*this) * other;
 }
 
 bool Matrix::load_from_file(const char* filename){
@@ -260,11 +260,9 @@ bool Matrix::load_from_file(const char* filename){
     unsigned int n_users = 0;
     unsigned int n_movies = 0;
 
-    // Читаем размеры из заголовка
     if (file.read_raw(&n_users, sizeof(n_users)) != sizeof(n_users)) return false;
     if (file.read_raw(&n_movies, sizeof(n_movies)) != sizeof(n_movies)) return false;
 
-    // Очищаем старую память
     for (int i = 0; i < M; i++){
        delete[] values[i];
     }
@@ -273,18 +271,15 @@ bool Matrix::load_from_file(const char* filename){
     M = n_users;
     N = n_movies;
 
-    // Выделяем новую память
     values = new float*[M];
     for (int i = 0; i < M; i++)
     {
         values[i] = new float[N];
     }
     
-    // БЕЗОПАСНОЕ ПОСТРОЧНОЕ ЧТЕНИЕ
     size_t row_bytes_to_read = N * sizeof(float);
 
     for (int i = 0; i < M; i++) {
-        // Читаем ровно одну строку в её буфер
         if (file.read_raw(values[i], row_bytes_to_read) != row_bytes_to_read)
         {
             std::cerr << "Ошибка при чтении тела матрицы на строке " << i << "!" << std::endl;
@@ -292,5 +287,5 @@ bool Matrix::load_from_file(const char* filename){
         }
     }
     
-    return true; // BaseFile автоматически закроется здесь
+    return true;
 }

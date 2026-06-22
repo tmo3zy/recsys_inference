@@ -2,7 +2,6 @@
 #include <cstring>
 
 BaseFile::BaseFile() : file(nullptr), open_mode(nullptr){
-    //std::cout << "Вызов конструктора BaseFile" << std::endl;
 }
 
 BaseFile::BaseFile(const char* filename, const char* mode){
@@ -14,16 +13,13 @@ BaseFile::BaseFile(const char* filename, const char* mode){
             open_mode = mode;
         }
     }
-    //std::cout << "Вызов конструктора BaseFile" << std::endl;
 }
 
 BaseFile::BaseFile(FILE* fp) : file(fp){
-    //std::cout << "Вызов конструктора BaseFile" << std::endl;
 }
 
 BaseFile::~BaseFile(){
     close();
-    //std::cout << "Вызов деструктора BaseFile" << std::endl;
 }
 
 bool BaseFile::is_open() const{
